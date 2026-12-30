@@ -1,0 +1,23 @@
+# Python
+backend/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+.env
+.env.*
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+**/*.tsbuildinfo
+
+# Local runtime cache / user uploads (keep bundled fallback CSV & sample template)
+data/uploads/
+data/cache_idn_macro.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
