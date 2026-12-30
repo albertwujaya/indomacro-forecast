@@ -78,6 +78,27 @@ Upload quarterly (`YYYY-Q1`–`YYYY-Q4`), monthly (`YYYY-MM` / `YYYY-MM-DD`), or
    - Fits a stabilized **VAR(1)** structural system on Indonesian historical macro variables (`gdp_growth`, `inflation_cpi`, `exchange_rate` % change, `exports_pct_gdp`, `fdi_net_inflows`, `unemployment_rate`) with empirically calibrated contemporaneous pass-through.
    - Supports presets (**Baseline**, **Global Slowdown**, **Commodity Boom**, **Rupiah Stress**) and real-time custom shocks.
 
+### Does it beat a simple guess?
+
+Average one-year-ahead error (MAE) over the last 8 years of the bundled data, compared with repeating last year's value. Lower is better.
+
+| Indicator | Picked model | Its average error | Repeating last year | Difference |
+| :--- | :--- | ---: | ---: | ---: |
+| GDP Growth | LightGBM + Ridge Lag ML | 1.24 | 1.88 | -34% |
+| GDP / Capita | LightGBM + Ridge Lag ML | 219.65 | 220.90 | -1% |
+| Inflation (CPI) | Holt-Winters (ETS) | 1.25 | 0.90 | +39% |
+| USD/IDR Rate | LightGBM + Ridge Lag ML | 273.11 | 477.96 | -43% |
+| Unemployment | Holt-Winters (ETS) | 0.37 | 0.39 | -5% |
+| Exports (% GDP) | SARIMAX (Auto-AIC) | 1.75 | 1.93 | -9% |
+| Imports (% GDP) | LightGBM + Ridge Lag ML | 1.38 | 2.11 | -34% |
+| FDI Inflows | Holt-Winters (ETS) | 0.15 | 0.22 | -31% |
+
+- The models clearly help for GDP growth, the rupiah, imports and foreign investment. They add little for GDP per capita, unemployment and exports.
+- For inflation, repeating last year's value is better than all three models.
+- Eight test years is a small sample, and the picked model was chosen on the same eight years, so real errors are likely to be larger.
+
+Reproduce it from `backend/` with `python -m app.forecasting.compare_naive`.
+
 ---
 
 ## Local Setup & Run Commands
