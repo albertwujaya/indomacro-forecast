@@ -19,13 +19,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { api } from '../api/client';
-import type { ForecastResponse, IndicatorMeta, OverviewResponse } from '../types/macro';
+import type {
+  ForecastResponse,
+  IndicatorMeta,
+  LiveFxSpotResponse,
+  OverviewResponse,
+} from '../types/macro';
 import { formatAxisTick, formatDelta, formatValue } from '../utils/format';
 
 interface ExecutiveOverviewProps {
   datasetId: string;
   indicators: IndicatorMeta[];
   refreshToken: number;
+  liveFx: LiveFxSpotResponse | null;
 }
 
 const MODEL_OPTIONS = [
@@ -39,6 +45,7 @@ export function ExecutiveOverview({
   datasetId,
   indicators,
   refreshToken,
+  liveFx,
 }: ExecutiveOverviewProps) {
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(true);
@@ -252,6 +259,23 @@ export function ExecutiveOverview({
                     {kpi.best_model_name}
                   </span>
                 </div>
+
+                {kpi.indicator.key === 'exchange_rate' && liveFx && (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[10.5px]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                      Live Spot ({liveFx.as_of_date}):
+                    </span>
+                    <span className="font-mono-num font-semibold text-[var(--text-primary)]">
+                      Rp {Math.round(liveFx.spot_rate).toLocaleString('en-US')}
+                      {liveFx.ytd_average !== null && (
+                        <span className="ml-1.5 font-normal text-[var(--text-secondary)]">
+                          · {liveFx.ytd_year} YTD Avg Rp {Math.round(liveFx.ytd_average).toLocaleString('en-US')}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                )}
               </button>
             );
           })}
@@ -334,6 +358,37 @@ export function ExecutiveOverview({
         </div>
 
         {/* Chart & Schedule Grid */}
+        {selectedIndicator === 'exchange_rate' && liveFx && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/8 px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                Live Market Spot ({liveFx.as_of_date}):{' '}
+                <span className="font-mono-num text-[var(--text-primary)]">
+                  Rp {Math.round(liveFx.spot_rate).toLocaleString('en-US')}
+                </span>
+              </span>
+              {liveFx.ytd_average !== null && (
+                <span className="font-mono-num text-[var(--text-secondary)]">
+                  {liveFx.ytd_year} YTD Avg ({liveFx.ytd_observations}d):{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    Rp {Math.round(liveFx.ytd_average).toLocaleString('en-US')}
+                  </strong>
+                </span>
+              )}
+              {liveFx.spread_vs_wb_pct !== null && liveFx.wb_latest_period && (
+                <span className="font-mono-num text-rose-600 dark:text-rose-400 font-medium">
+                  {liveFx.spread_vs_wb_pct > 0 ? '+' : ''}
+                  {liveFx.spread_vs_wb_pct.toFixed(1)}% vs {liveFx.wb_latest_period} WB Annual Avg
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] text-[var(--text-muted)]">
+              Source: {liveFx.source} · Note: World Bank series plots annual period averages
+            </span>
+          </div>
+        )}
+
         <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
           <div className="xl:col-span-8">
             {/* Legend strip */}
@@ -440,6 +495,20 @@ export function ExecutiveOverview({
                           value: 'Forecast Origin',
                           position: 'insideTopRight',
                           fill: 'var(--text-muted)',
+                          fontSize: 10,
+                        }}
+                      />
+                    )}
+
+                    {selectedIndicator === 'exchange_rate' && liveFx && (
+                      <ReferenceLine
+                        y={liveFx.spot_rate}
+                        stroke="#f59e0b"
+                        strokeDasharray="4 3"
+                        label={{
+                          value: `Live Spot Rp ${Math.round(liveFx.spot_rate).toLocaleString('en-US')}`,
+                          position: 'insideTopLeft',
+                          fill: '#f59e0b',
                           fontSize: 10,
                         }}
                       />

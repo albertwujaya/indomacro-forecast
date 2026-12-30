@@ -5,6 +5,7 @@ import type {
   ForecastResponse,
   HealthResponse,
   IndicatorMeta,
+  LiveFxSpotResponse,
   OverviewResponse,
   RefreshResponse,
   SimulationRequest,
@@ -99,4 +100,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  getLiveFx: (force = false) =>
+    requestJson<LiveFxSpotResponse>(`/api/fx/live?force=${force ? 'true' : 'false'}`),
 };

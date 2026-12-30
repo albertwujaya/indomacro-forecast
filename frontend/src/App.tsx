@@ -7,7 +7,7 @@ import { Header, type ActiveTab } from './components/Header';
 import { MethodologyFooter } from './components/MethodologyFooter';
 import { ModelDiagnostics } from './components/ModelDiagnostics';
 import { ScenarioSimulator } from './components/ScenarioSimulator';
-import type { DatasetSummary, IndicatorMeta } from './types/macro';
+import type { DatasetSummary, IndicatorMeta, LiveFxSpotResponse } from './types/macro';
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(true);
@@ -16,6 +16,7 @@ export default function App() {
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
   const [selectedDatasetId, setSelectedDatasetId] = useState<string>('default');
   const [indicators, setIndicators] = useState<IndicatorMeta[]>([]);
+  const [liveFx, setLiveFx] = useState<LiveFxSpotResponse | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
 
@@ -42,6 +43,12 @@ export default function App() {
       if (validId !== dsId) setSelectedDatasetId(validId);
       const inds = await api.getIndicators(validId);
       setIndicators(inds);
+      api
+        .getLiveFx(false)
+        .then((fx) => setLiveFx(fx))
+        .catch(() => {
+          // Non-blocking: live FX badge is optional when offline
+        });
     } catch (err) {
       setBootError(
         err instanceof Error
@@ -59,7 +66,11 @@ export default function App() {
     setRefreshing(true);
     setToast(null);
     try {
-      const res = await api.refreshData();
+      const [res, fx] = await Promise.all([
+        api.refreshData(),
+        api.getLiveFx(true).catch(() => null),
+      ]);
+      if (fx) setLiveFx(fx);
       setToast({
         type: 'success',
         text: `${res.message} (${res.start_period}–${res.end_period}, ${res.row_count} periods).`,
@@ -98,6 +109,7 @@ export default function App() {
         refreshing={refreshing}
         darkMode={darkMode}
         onToggleTheme={() => setDarkMode((d) => !d)}
+        liveFx={liveFx}
       />
 
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
@@ -149,6 +161,7 @@ export default function App() {
                 datasetId={selectedDatasetId}
                 indicators={indicators}
                 refreshToken={refreshToken}
+                liveFx={liveFx}
               />
             )}
             {activeTab === 'diagnostics' && (

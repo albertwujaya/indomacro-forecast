@@ -87,6 +87,13 @@ def test_data_overview_forecast_backtest_correlations_and_simulate():
         assert sim_data["horizon"] == 4
         assert len(sim_data["results"]) >= 3
 
+        fx_resp = c.get("/api/fx/live")
+        assert fx_resp.status_code == 200
+        fx_data = fx_resp.json()
+        assert fx_data["pair"] == "USD/IDR"
+        assert fx_data["spot_rate"] > 10000
+        assert fx_data["wb_latest_annual_avg"] is not None
+
 
 def test_csv_template_and_custom_upload_end_to_end(tmp_path, monkeypatch):
     from app.data.store import dataset_store

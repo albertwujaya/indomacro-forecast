@@ -7,7 +7,7 @@ import {
   Sliders,
   Sun,
 } from 'lucide-react';
-import type { DatasetSummary } from '../types/macro';
+import type { DatasetSummary, LiveFxSpotResponse } from '../types/macro';
 
 export type ActiveTab = 'overview' | 'diagnostics' | 'simulator' | 'data';
 
@@ -21,6 +21,7 @@ interface HeaderProps {
   refreshing: boolean;
   darkMode: boolean;
   onToggleTheme: () => void;
+  liveFx: LiveFxSpotResponse | null;
 }
 
 const NAV_ITEMS: { id: ActiveTab; label: string; icon: typeof Activity }[] = [
@@ -40,6 +41,7 @@ export function Header({
   refreshing,
   darkMode,
   onToggleTheme,
+  liveFx,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 backdrop-blur-md">
@@ -68,8 +70,33 @@ export function Header({
             </div>
           </div>
 
-          {/* Right Controls: Dataset Picker, Refresh, Theme */}
-          <div className="flex items-center gap-2.5">
+          {/* Right Controls: Live Spot FX Pill, Dataset Picker, Refresh, Theme */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {liveFx && (
+              <div
+                title={`Live Spot USD/IDR as of ${liveFx.as_of_date} via ${liveFx.source}${
+                  liveFx.ytd_average
+                    ? ` · ${liveFx.ytd_year} YTD Avg: Rp ${Math.round(liveFx.ytd_average).toLocaleString('en-US')} (${liveFx.ytd_observations} trading days)`
+                    : ''
+                }`}
+                className="hidden xl:inline-flex items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px]"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                </span>
+                <span className="font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  Spot USD/IDR
+                </span>
+                <span className="font-mono-num font-semibold text-[var(--text-primary)]">
+                  Rp {Math.round(liveFx.spot_rate).toLocaleString('en-US')}
+                </span>
+                <span className="font-mono-num text-[10px] text-[var(--text-muted)]">
+                  ({liveFx.as_of_date})
+                </span>
+              </div>
+            )}
+
             <div className="flex items-center gap-2">
               <label
                 htmlFor="dataset-selector"

@@ -217,3 +217,26 @@ class SimulationResponse(BaseModel):
     applied_shocks: Dict[str, float]
     narrative: str
     results: List[SimulationIndicatorResult]
+
+
+class FxSpotPoint(BaseModel):
+    date: str
+    rate: float
+
+
+class LiveFxSpotResponse(BaseModel):
+    pair: str = "USD/IDR"
+    spot_rate: float
+    as_of_date: str
+    fetched_at: str
+    source: str
+    is_cached_fallback: bool = False
+    ytd_year: int
+    ytd_average: Optional[float] = None
+    ytd_observations: int = 0
+    change_30d_pct: Optional[float] = None
+    wb_latest_period: Optional[str] = None
+    wb_latest_annual_avg: Optional[float] = None
+    spread_vs_wb_idr: Optional[float] = None
+    spread_vs_wb_pct: Optional[float] = None
+    recent_history: List[FxSpotPoint] = Field(default_factory=list)

@@ -115,3 +115,54 @@ def test_custom_csv_upload_validation_and_rejection(tmp_path: Path):
     short_csv = b"period,gdp_growth\n2020,5.0\n2021,3.7\n2022,5.3\n"
     with pytest.raises(ValueError, match="at least 8"):
         parse_uploaded_csv(short_csv, "short.csv")
+
+
+def test_live_fx_fallback_chain(tmp_path: Path):
+    from app.data.fx_live import clear_fx_memory_cache, get_live_usd_idr
+
+    cache_file = tmp_path / "cache_fx_spot.json"
+    clear_fx_memory_cache()
+
+    # 1. Primary fails -> secondary open.er-api succeeds
+    with (
+        patch("app.data.fx_live._fetch_frankfurter_ytd", side_effect=RuntimeError("down")),
+        patch(
+            "app.data.fx_live._fetch_open_er_api",
+            return_value={
+                "spot_rate": 18470.5,
+                "as_of_date": "2026-12-30",
+                "ytd_year": 2026,
+                "ytd_average": None,
+                "ytd_observations": 0,
+                "change_30d_pct": None,
+                "source": "ExchangeRate-API (Open Access Spot)",
+                "is_cached_fallback": False,
+                "recent_history": [],
+            },
+        ),
+    ):
+        resp = get_live_usd_idr(
+            wb_latest_period="2025",
+            wb_latest_rate=16477.87,
+            force_refresh=True,
+            cache_path=cache_file,
+        )
+    assert resp.spot_rate == 18470.5
+    assert resp.spread_vs_wb_idr == pytest.approx(1992.63, abs=0.05)
+    assert cache_file.exists()
+
+    # 2. Both APIs offline -> disk cache fallback succeeds
+    clear_fx_memory_cache()
+    with (
+        patch("app.data.fx_live._fetch_frankfurter_ytd", side_effect=RuntimeError("offline")),
+        patch("app.data.fx_live._fetch_open_er_api", side_effect=RuntimeError("offline")),
+    ):
+        cached = get_live_usd_idr(
+            wb_latest_period="2025",
+            wb_latest_rate=16477.87,
+            force_refresh=True,
+            cache_path=cache_file,
+        )
+    assert cached.is_cached_fallback is True
+    assert cached.spot_rate == 18470.5
+    clear_fx_memory_cache()

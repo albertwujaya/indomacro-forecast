@@ -15,6 +15,7 @@ frontend/.vite/
 # Local runtime cache / user uploads (keep bundled fallback CSV & sample template)
 data/uploads/
 data/cache_idn_macro.json
+data/cache_fx_spot.json
 
 # OS / Editor
 .DS_Store

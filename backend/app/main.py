@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from app.config import TEMPLATE_CSV, WORLD_BANK_COUNTRY
+from app.data.fx_live import get_live_usd_idr
 from app.data.processor import generate_future_periods
 from app.data.store import StoredDataset, dataset_store
 from app.forecasting.backtest import WalkForwardSummary, run_walk_forward_backtest
@@ -24,6 +25,7 @@ from app.schemas import (
     ForecastResponse,
     HealthResponse,
     IndicatorMeta,
+    LiveFxSpotResponse,
     OverviewKPI,
     OverviewResponse,
     RefreshResponse,
@@ -354,3 +356,18 @@ def get_simulation_presets() -> Dict[str, Dict[str, float]]:
 def post_simulate(request: SimulationRequest) -> SimulationResponse:
     ds = _get_dataset_or_404(request.dataset_id)
     return run_macro_simulation(ds.df, request, frequency=ds.frequency)
+
+
+@app.get("/api/fx/live", response_model=LiveFxSpotResponse)
+def get_live_fx(force: bool = Query(default=False)) -> LiveFxSpotResponse:
+    default_ds = dataset_store.get("default")
+    wb_period: Optional[str] = None
+    wb_rate: Optional[float] = None
+    if "exchange_rate" in default_ds.df.columns and len(default_ds.df) > 0:
+        wb_period = str(default_ds.df["period"].iloc[-1])
+        wb_rate = float(default_ds.df["exchange_rate"].iloc[-1])
+    return get_live_usd_idr(
+        wb_latest_period=wb_period,
+        wb_latest_rate=wb_rate,
+        force_refresh=force,
+    )

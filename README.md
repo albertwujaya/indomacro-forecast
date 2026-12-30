@@ -131,6 +131,7 @@ npm run build
 | `GET` | `/api/backtest` | Walk-forward CV actual vs. predicted & accuracy metrics |
 | `GET` | `/api/correlations` | Pairwise Pearson correlation matrix |
 | `POST` | `/api/simulate` | Multivariate VAR(1) What-If scenario simulation |
+| `GET` | `/api/fx/live` | Live Spot USD/IDR & YTD average via Frankfurter (ECB) with ExchangeRate-API & local cache fallback |
 
 ---
 

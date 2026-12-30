@@ -192,3 +192,26 @@ export interface SimulationResponse {
   narrative: string;
   results: SimulationIndicatorResult[];
 }
+
+export interface FxSpotPoint {
+  date: string;
+  rate: number;
+}
+
+export interface LiveFxSpotResponse {
+  pair: string;
+  spot_rate: number;
+  as_of_date: string;
+  fetched_at: string;
+  source: string;
+  is_cached_fallback: boolean;
+  ytd_year: number;
+  ytd_average: number | null;
+  ytd_observations: number;
+  change_30d_pct: number | null;
+  wb_latest_period: string | null;
+  wb_latest_annual_avg: number | null;
+  spread_vs_wb_idr: number | null;
+  spread_vs_wb_pct: number | null;
+  recent_history: FxSpotPoint[];
+}
